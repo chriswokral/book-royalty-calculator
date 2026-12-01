@@ -1,0 +1,64 @@
+{
+  "publisher": "Northbridge Literary House",
+  "statement_currency": "USD",
+  "titles": {
+    "T100": {
+      "title_name": "Lanterns Over Mill Harbor",
+      "authors": [
+        {"id": "AUTH-01", "name": "Jordan Ellis", "split_pct": 60},
+        {"id": "AUTH-02", "name": "Riley Quinn", "split_pct": 40}
+      ],
+      "advance_usd": "5000.00",
+      "advance_opening_balance_usd": "3000.00",
+      "prior_units_sold": {
+        "print_hardcover": 4500
+      },
+      "formats": {
+        "print_hardcover": {
+          "rate_basis": "list",
+          "escalators": [
+            {"up_to_units": 5000, "rate_pct": 10, "label": "tier_1_first_5000"},
+            {"up_to_units": 10000, "rate_pct": 12.5, "label": "tier_2_next_5000"},
+            {"up_to_units": null, "rate_pct": 15, "label": "tier_3_above_10000"}
+          ],
+          "high_discount_threshold_pct": 55,
+          "high_discount_rate_pct": 7.5,
+          "reserve_pct": 25,
+          "reserve_periods": 2
+        },
+        "ebook": {
+          "rate_basis": "net",
+          "rate_pct": 25
+        },
+        "audiobook": {
+          "rate_basis": "net",
+          "rate_pct": 20
+        }
+      }
+    },
+    "T200": {
+      "title_name": "The Glass Orchard",
+      "authors": [
+        {"id": "AUTH-03", "name": "Morgan Lake", "split_pct": 100}
+      ],
+      "advance_usd": "1200.00",
+      "advance_opening_balance_usd": "0.00",
+      "prior_units_sold": {
+        "print_paperback": 0
+      },
+      "formats": {
+        "print_paperback": {
+          "rate_basis": "net",
+          "rate_pct": 12,
+          "reserve_pct": 20,
+          "reserve_periods": 1
+        }
+      }
+    }
+  },
+  "reserve_releases": {
+    "T100": [
+      {"period": "2026-Q2", "format": "print_hardcover", "amount_usd": "400.00", "note": "prior period hold liquidated"}
+    ]
+  }
+}

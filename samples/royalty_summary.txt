@@ -1,0 +1,28 @@
+Royalty summary (USD)
+========================================================================
+Author: Jordan Ellis (AUTH-01)
+  Gross earned:        $4403.83
+  Reserve held:        $694.05
+  Reserve released:    $240.00
+  Advance opening:     $1800.00
+  Advance recouped:    $1800.00
+  Advance closing:     $0.00
+  Payable:             $2149.78
+
+Author: Riley Quinn (AUTH-02)
+  Gross earned:        $2935.88
+  Reserve held:        $462.70
+  Reserve released:    $160.00
+  Advance opening:     $1200.00
+  Advance recouped:    $1200.00
+  Advance closing:     $0.00
+  Payable:             $1433.18
+
+Author: Morgan Lake (AUTH-03)
+  Gross earned:        $768.00
+  Reserve held:        $153.60
+  Reserve released:    $0.00
+  Advance opening:     $0.00
+  Advance recouped:    $0.00
+  Advance closing:     $0.00
+  Payable:             $614.40

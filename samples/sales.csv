@@ -1,0 +1,7 @@
+period,title_id,format,channel,units,returns,list_price,net_receipts,discount_pct,currency
+2026-Q1,T100,print_hardcover,Retail,800,0,28.00,16800.00,40.00,USD
+2026-Q1,T100,print_hardcover,Retail,200,0,28.00,1960.00,75.00,USD
+2026-Q1,T100,ebook,Online store,1200,50,9.99,7492.50,0.00,USD
+2026-Q1,T100,audiobook,Library,300,10,19.99,4197.90,0.00,USD
+2026-Q2,T100,print_hardcover,Retail,600,20,28.00,15456.00,8.00,USD
+2026-Q2,T200,print_paperback,Retail,500,0,16.00,6400.00,0.00,USD

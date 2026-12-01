@@ -1,0 +1,8 @@
+period,title_id,title_name,format,rate_band,royalty_basis,rate_pct,units_in_band,gross_royalty_usd,notes
+2026-Q1,T100,Lanterns Over Mill Harbor,print_hardcover,tier_1_first_5000,list,10,500,1400.00,
+2026-Q1,T100,Lanterns Over Mill Harbor,print_hardcover,tier_2_next_5000,list,12.5,300,1050.00,
+2026-Q1,T100,Lanterns Over Mill Harbor,print_hardcover,high_discount,net,7.5,200,147.00,discount 75.00%
+2026-Q1,T100,Lanterns Over Mill Harbor,ebook,standard,net,25,1150,1873.13,
+2026-Q1,T100,Lanterns Over Mill Harbor,audiobook,standard,net,20,290,839.58,
+2026-Q2,T100,Lanterns Over Mill Harbor,print_hardcover,tier_2_next_5000,list,12.5,580,2030.00,
+2026-Q2,T200,The Glass Orchard,print_paperback,standard,net,12,500,768.00,

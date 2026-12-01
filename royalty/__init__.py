@@ -1,0 +1,1 @@
+"""Book royalty statement calculator (stdlib only)."""
