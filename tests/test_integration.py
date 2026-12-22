@@ -23,7 +23,9 @@ class IntegrationTests(unittest.TestCase):
             reader = csv.DictReader(fh)
             rows = list(reader)
             fields = reader.fieldnames
-        issues, normalized = validate_sales(rows, fields, known_titles, known_formats)
+        issues, normalized = validate_sales(
+            rows, fields, known_titles, known_formats, terms
+        )
         self.assertEqual(issues, [])
         self.assertGreater(len(normalized), 0)
 
@@ -40,16 +42,24 @@ class IntegrationTests(unittest.TestCase):
             fields,
             set(terms["titles"]),
             {k: set(v["formats"]) for k, v in terms["titles"].items()},
+            terms,
         )
-        _, ledgers, authors = compute_statements(terms, sales)
-        # T100 payable before split should be $3,582.96 (see README worked example)
-        self.assertEqual(ledgers["T100"].payable_before_split, Decimal("3582.96"))
-        self.assertEqual(authors["AUTH-01"]["payable"], Decimal("2149.78"))
-        self.assertEqual(authors["AUTH-02"]["payable"], Decimal("1433.18"))
+        lines, ledgers, authors = compute_statements(terms, sales)
+        # T100 payable before split — see README worked example (includes GBP ebook FX)
+        self.assertEqual(ledgers["T100"].payable_before_split, Decimal("3777.72"))
+        self.assertEqual(authors["AUTH-01"]["payable"], Decimal("2266.63"))
+        self.assertEqual(authors["AUTH-02"]["payable"], Decimal("1511.09"))
         self.assertEqual(
             authors["AUTH-01"]["payable"] + authors["AUTH-02"]["payable"],
-            Decimal("3582.96"),
+            Decimal("3777.72"),
         )
+        # T200 EUR print line converted to USD statement currency
+        self.assertEqual(ledgers["T200"].gross_royalty, Decimal("1068.67"))
+        self.assertEqual(ledgers["T200"].payable_before_split, Decimal("854.94"))
+        gbp_lines = [ln for ln in lines if ln.currency == "GBP"]
+        self.assertEqual(len(gbp_lines), 1)
+        self.assertEqual(gbp_lines[0].gross_royalty, Decimal("194.76"))
+        self.assertEqual(gbp_lines[0].fx_rate, Decimal("1.30"))
 
     def test_cli_generates_outputs(self):
         out = ROOT / "tests" / "_tmp_out"
