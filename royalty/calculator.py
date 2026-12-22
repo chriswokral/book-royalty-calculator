@@ -6,7 +6,8 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from royalty.money import D, ZERO, round_cent, split_amount
+from royalty.fx import resolve_fx_rate, statement_currency
+from royalty.money import D, ONE, ZERO, round_cent, split_amount
 
 
 @dataclass
@@ -20,6 +21,8 @@ class StatementLine:
     rate_pct: Decimal
     units_in_band: int
     gross_royalty: Decimal
+    currency: str = "USD"
+    fx_rate: Decimal = field(default_factory=lambda: ONE)
     notes: str = ""
 
 
@@ -92,12 +95,21 @@ def allocate_units_across_bands(
     return results
 
 
+def _line_meta(row: dict, terms: dict[str, Any] | None) -> tuple[str, Decimal]:
+    stmt = statement_currency(terms)
+    currency = (row.get("currency") or stmt).strip().upper()
+    period = row.get("period", "")
+    fx = resolve_fx_rate(terms, period, currency) or ONE
+    return currency, fx
+
+
 def royalty_for_sale_row(
     row: dict,
     title_cfg: dict,
     fmt_cfg: dict,
     prior_units_state: dict[str, int],
     statement_lines: list[StatementLine],
+    terms: dict[str, Any] | None = None,
 ) -> Decimal:
     fmt = row["format"]
     title_id = row["title_id"]
@@ -114,13 +126,14 @@ def royalty_for_sale_row(
     high_threshold = D(fmt_cfg.get("high_discount_threshold_pct", 100))
     high_rate = D(fmt_cfg.get("high_discount_rate_pct", fmt_cfg.get("rate_pct", 0)))
 
+    row_currency, fx_rate = _line_meta(row, terms)
     gross = ZERO
 
     if discount_pct >= high_threshold:
         basis_amount = net_receipts
         rate = high_rate
         band_label = "high_discount"
-        line_gross = round_cent(basis_amount * rate / D(100))
+        line_gross = round_cent(basis_amount * rate / D(100) * fx_rate)
         gross += line_gross
         statement_lines.append(
             StatementLine(
@@ -133,6 +146,8 @@ def royalty_for_sale_row(
                 rate_pct=rate,
                 units_in_band=units,
                 gross_royalty=line_gross,
+                currency=row_currency,
+                fx_rate=fx_rate,
                 notes=f"discount {discount_pct}%",
             )
         )
@@ -150,7 +165,7 @@ def royalty_for_sale_row(
         prior_units_state[fmt] = prior + units
         for index, (band, band_units) in enumerate(slices):
             rate = D(band["rate_pct"])
-            band_gross = round_cent(list_price * D(band_units) * rate / D(100))
+            band_gross = round_cent(list_price * D(band_units) * rate / D(100) * fx_rate)
             gross += band_gross
             statement_lines.append(
                 StatementLine(
@@ -163,6 +178,8 @@ def royalty_for_sale_row(
                     rate_pct=rate,
                     units_in_band=band_units,
                     gross_royalty=band_gross,
+                    currency=row_currency,
+                    fx_rate=fx_rate,
                 )
             )
         return gross
@@ -175,7 +192,7 @@ def royalty_for_sale_row(
         basis_amount = net_receipts
         basis_name = "net"
 
-    line_gross = round_cent(basis_amount * rate / D(100))
+    line_gross = round_cent(basis_amount * rate / D(100) * fx_rate)
     gross += line_gross
     statement_lines.append(
         StatementLine(
@@ -188,6 +205,8 @@ def royalty_for_sale_row(
             rate_pct=rate,
             units_in_band=units,
             gross_royalty=line_gross,
+            currency=row_currency,
+            fx_rate=fx_rate,
         )
     )
     return gross
@@ -234,7 +253,7 @@ def compute_statements(
             if not fmt_cfg:
                 continue
             line_gross = royalty_for_sale_row(
-                row, title_cfg, fmt_cfg, title_prior, statement_lines
+                row, title_cfg, fmt_cfg, title_prior, statement_lines, terms
             )
             title_gross += line_gross
 

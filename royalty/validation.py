@@ -3,6 +3,7 @@ from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
+from royalty.fx import resolve_fx_rate, statement_currency
 from royalty.money import D
 
 REQUIRED_COLUMNS = [
@@ -30,6 +31,7 @@ def validate_sales(
     fieldnames: list[str] | None,
     known_titles: set[str],
     known_formats: dict[str, set[str]],
+    terms: dict | None = None,
 ) -> tuple[list[str], list[dict]]:
     issues: list[str] = []
     normalized: list[dict] = []
@@ -78,9 +80,15 @@ def validate_sales(
             issues.append(f"Line {idx}: invalid numeric field.")
             continue
 
-        currency = (row.get("currency") or "").strip().upper()
-        if currency and currency != "USD":
-            issues.append(f"Line {idx}: only USD currency supported; got '{currency}'.")
+        stmt_ccy = statement_currency(terms)
+        currency = (row.get("currency") or "").strip().upper() or stmt_ccy
+        if currency != stmt_ccy:
+            fx = resolve_fx_rate(terms, period, currency)
+            if fx is None:
+                issues.append(
+                    f"Line {idx}: missing or non-positive FX rate for currency "
+                    f"'{currency}' (period '{period}')."
+                )
 
         effective_units = max(units - returns, 0)
         max_net = list_price * D(effective_units)
@@ -103,7 +111,7 @@ def validate_sales(
                 "list_price": list_price,
                 "net_receipts": net_receipts,
                 "discount_pct": discount_pct,
-                "currency": currency or "USD",
+                "currency": currency,
                 "line_no": idx,
             }
         )
