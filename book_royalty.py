@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from royalty.calculator import compute_statements, load_terms
+from royalty.fx import collect_fx_rates_used
 from royalty.output import write_statement_csv, write_summary_txt
 from royalty.validation import (
     validate_sales,
@@ -36,7 +37,9 @@ def run(terms_path: Path, sales_path: Path, out_dir: Path) -> int:
     known_formats = build_format_map(terms)
 
     fieldnames, raw_rows = load_sales(sales_path)
-    issues, sales_rows = validate_sales(raw_rows, fieldnames, known_titles, known_formats)
+    issues, sales_rows = validate_sales(
+        raw_rows, fieldnames, known_titles, known_formats, terms
+    )
 
     report_path = out_dir / "validation_report.txt"
     write_validation_report(report_path, issues)
@@ -52,8 +55,9 @@ def run(terms_path: Path, sales_path: Path, out_dir: Path) -> int:
 
     statement_lines, _ledgers, author_totals = compute_statements(terms, sales_rows)
 
+    fx_used = collect_fx_rates_used(terms, sales_rows)
     write_statement_csv(out_dir / "royalty_statement.csv", statement_lines)
-    write_summary_txt(out_dir / "royalty_summary.txt", author_totals)
+    write_summary_txt(out_dir / "royalty_summary.txt", author_totals, terms, fx_used)
     print(f"Wrote {out_dir / 'royalty_statement.csv'}")
     print(f"Wrote {out_dir / 'royalty_summary.txt'}")
     print(f"Wrote {report_path}")
