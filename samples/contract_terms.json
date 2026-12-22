@@ -1,6 +1,15 @@
 {
   "publisher": "Northbridge Literary House",
   "statement_currency": "USD",
+  "fx_rates": {
+    "GBP": "1.27",
+    "EUR": "1.08"
+  },
+  "fx_rates_by_period": {
+    "2026-Q2": {
+      "GBP": "1.30"
+    }
+  },
   "titles": {
     "T100": {
       "title_name": "Lanterns Over Mill Harbor",
